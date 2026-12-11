@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { juguetes } from '../data/Producto.js';
+
+const enOferta = juguetes.filter((juguete) => juguete.oferta === true);
+---
+
+<Layout titulo="Ofertas | Juguetería Mágica">
+  <h1>🔥 Ofertas Especiales</h1>
+  <p>Tienes {enOferta.length} juguetes en oferta disponibles ahora mismo.</p>
+
+  <div class="grid-juguetes">
+    {enOferta.map((juguete) => (
+      <ProductCard
+        nombre={juguete.nombre}
+        precio={juguete.precio}
+        categoria={juguete.categoria}
+        descripcion={juguete.descripcion}
+        imagen={juguete.imagen}
+        oferta={juguete.oferta}
+      />
+    ))}
+  </div>
+</Layout>

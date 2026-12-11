@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { juguetes } from '../data/Producto.js';
+---
+
+<Layout titulo="Catálogo | Juguetería Mágica">
+  <h1>🧸 Catálogo Completo</h1>
+  <p>Mostrando {juguetes.length} juguetes en tienda.</p>
+
+  <div class="grid-juguetes">
+    {juguetes.map((juguete) => (
+      <ProductCard
+        nombre={juguete.nombre}
+        precio={juguete.precio}
+        categoria={juguete.categoria}
+        descripcion={juguete.descripcion}
+        imagen={juguete.imagen}
+        oferta={juguete.oferta}
+      />
+    ))}
+  </div>
+</Layout>

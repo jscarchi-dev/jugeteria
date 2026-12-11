@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { juguetes } from '../data/Producto.js';
+
+const categorias = ["Vehículos", "Peluches", "Construcción", "Acción", "Muñecas", "Educativos"];
+---
+
+<Layout titulo="Categorías | Juguetería Mágica">
+  <h1>🗂️ Juguetes por Categoría</h1>
+  <p>Explora los 40 juguetes agrupados según el tipo de juego.</p>
+
+  {categorias.map((cat) => {
+    const filtrados = juguetes.filter((j) => j.categoria === cat);
+    return (
+      <section class="bloque-categoria">
+        <h2>{cat} ({filtrados.length})</h2>
+        <div class="grid-juguetes">
+          {filtrados.map((juguete) => (
+            <ProductCard
+              nombre={juguete.nombre}
+              precio={juguete.precio}
+              categoria={juguete.categoria}
+              descripcion={juguete.descripcion}
+              imagen={juguete.imagen}
+              oferta={juguete.oferta}
+            />
+          ))}
+        </div>
+      </section>
+    );
+  })}
+</Layout>
+
+<style>
+  .bloque-categoria { margin-top: 32px; }
+  .bloque-categoria h2 { border-bottom: 2px solid #dfe4ea; padding-bottom: 8px; color: #2f3542; }
+</style>
