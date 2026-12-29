@@ -1,0 +1,72 @@
+---
+interface Paso {
+  texto: string;
+  href?: string;
+}
+
+interface Props {
+  pasos?: Paso[];
+}
+
+const { pasos } = Astro.props;
+
+const ruta = Astro.url.pathname;
+const nombres: Record<string, string> = {
+  '/productos': 'Catálogo',
+  '/ofertas': 'Ofertas',
+  '/categorias': 'Categorías',
+  '/contacto': 'Contacto',
+};
+
+const rutaFinal = pasos && pasos.length > 0
+  ? pasos
+  : nombres[ruta]
+    ? [{ texto: 'Inicio', href: '/' }, { texto: nombres[ruta] }]
+    : [];
+---
+
+{rutaFinal.length > 0 && (
+  <nav class="migas" aria-label="Migas de pan">
+    {rutaFinal.map((paso, index) => (
+      <>
+        {paso.href ? (
+          <a href={paso.href}>{paso.texto}</a>
+        ) : (
+          <span class="actual">{paso.texto}</span>
+        )}
+        {index < rutaFinal.length - 1 && <span class="sep">/</span>}
+      </>
+    ))}
+  </nav>
+)}
+
+<style>
+  .migas {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.95rem;
+    background: transparent;
+  }
+
+  .migas a {
+    color: #ff4757;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .migas a:hover {
+    text-decoration: underline;
+  }
+
+  .migas .sep {
+    color: #888;
+  }
+
+  .migas .actual {
+    color: #222;
+    font-weight: 600;
+  }
+</style>

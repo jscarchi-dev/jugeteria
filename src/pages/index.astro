@@ -1,8 +1,59 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Welcome from '../components/Welcome.astro';
+import Layout from "../layouts/Layout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { productos } from "../data/productos";
+
+const destacados = productos.filter((p) => p.oferta).slice(0, 4);
 ---
 
-<Layout titulo="Inicio | Juguetería Mágica">
-  <Welcome />
+<Layout title="Inicio | Juguetería Mágica">
+  <main class="contenedor">
+    <section class="hero">
+      <h1>Juguetería Mágica</h1>
+      <p>Explora los 40 juguetes disponibles y entra a ver su detalle.</p>
+      <a href="/productos" class="btn-catalogo">Ir al catálogo</a>
+    </section>
+
+    <section>
+      <h2>Ofertas destacadas</h2>
+      <div class="grid-productos">
+        {destacados.map((prod) => (
+          <ProductCard producto={prod} />
+        ))}
+      </div>
+    </section>
+  </main>
 </Layout>
+
+<style>
+  .contenedor {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+  .hero {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+  .btn-catalogo {
+    display: inline-block;
+    margin-top: 0.75rem;
+    background: #ea580c;
+    color: #fff;
+    text-decoration: none;
+    padding: 0.7rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 700;
+  }
+  h2 {
+    margin: 0 0 1rem;
+  }
+  .grid-productos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem;
+  }
+</style>

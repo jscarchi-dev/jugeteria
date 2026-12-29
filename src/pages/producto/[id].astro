@@ -1,0 +1,239 @@
+---
+export const prerender = true;
+
+import type { GetStaticPaths } from "astro";
+import Layout from "../../layouts/Layout.astro";
+import Migas from "../../components/migas.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import { productos, type Producto } from "../../data/productos";
+
+export const getStaticPaths: GetStaticPaths = () => {
+  return productos.map((prod) => ({
+    params: { id: String(prod.id) },
+    props: { producto: prod },
+  }));
+};
+
+interface Props {
+  producto: Producto;
+}
+
+const { producto } = Astro.props;
+
+const relacionados = productos
+  .filter(
+    (p) => p.slugCategoria === producto.slugCategoria && p.id !== producto.id
+  )
+  .slice(0, 3);
+---
+
+<Layout title={`${producto.nombre} | Juguetería Mágica`}>
+  <main class="contenedor">
+    <Migas
+      items={[
+        { label: "Inicio", href: "/" },
+        { label: "Catálogo", href: "/productos" },
+        {
+          label: producto.categoria,
+          href: `/categoria/${producto.slugCategoria}`,
+        },
+        { label: producto.nombre },
+      ]}
+    />
+
+    <section class="detalle">
+      <div class="galeria">
+        {producto.oferta && <span class="badge">¡OFERTA!</span>}
+        <img src={producto.imagen} alt={producto.nombre} />
+      </div>
+
+      <div class="info">
+        <p class="marca">{producto.categoria} · {producto.marca}</p>
+        <h1>{producto.nombre}</h1>
+        <p class="precio">${producto.precio.toFixed(2)}</p>
+
+        <p class={producto.stock ? "estado en-stock" : "estado agotado"}>
+          {producto.stock ? "✓ Disponible en stock" : "✕ Agotado temporalmente"}
+        </p>
+
+        <div class="descripcion">
+          <h2>Descripción</h2>
+          <p>{producto.descripcion}</p>
+        </div>
+
+        <ul class="ficha">
+          <li><strong>Código:</strong> #{producto.id}</li>
+          <li><strong>Marca:</strong> {producto.marca}</li>
+          <li><strong>Categoría:</strong> {producto.categoria}</li>
+        </ul>
+
+        <div class="botones">
+          <button
+            type="button"
+            class="btn-agregar"
+            data-id={producto.id}
+            disabled={!producto.stock}
+          >
+            Agregar al carrito
+          </button>
+          <a href="/productos" class="btn-volver">← Volver al catálogo</a>
+        </div>
+      </div>
+    </section>
+
+    {relacionados.length > 0 && (
+      <section class="relacionados">
+        <h2>Otros juguetes de {producto.categoria}</h2>
+        <div class="grid-relacionados">
+          {relacionados.map((item) => (
+            <ProductCard producto={item} />
+          ))}
+        </div>
+      </section>
+    )}
+  </main>
+</Layout>
+
+<style>
+  .contenedor {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+  .detalle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    background: #fff;
+    padding: 2rem;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+  }
+  .galeria {
+    position: relative;
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: grid;
+    place-items: center;
+  }
+  .galeria img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+  }
+  .badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: #ef4444;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+  }
+  .marca {
+    color: #6b7280;
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+  }
+  h1 {
+    margin: 0 0 0.75rem;
+    font-size: 2rem;
+    color: #111827;
+  }
+  .precio {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #16a34a;
+    margin: 0 0 0.5rem;
+  }
+  .estado {
+    font-weight: 600;
+    margin: 0 0 1.25rem;
+    font-size: 0.95rem;
+  }
+  .en-stock {
+    color: #15803d;
+  }
+  .agotado {
+    color: #b91c1c;
+  }
+  .descripcion h2 {
+    font-size: 1.1rem;
+    margin: 0 0 0.35rem;
+  }
+  .descripcion p {
+    color: #374151;
+    line-height: 1.6;
+    margin: 0 0 1.25rem;
+  }
+  .ficha {
+    list-style: none;
+    padding: 1rem;
+    margin: 0 0 1.5rem;
+    background: #f9fafb;
+    border-radius: 10px;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+    color: #374151;
+  }
+  .botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .btn-agregar {
+    background: #dc2626;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.85rem 1.5rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+  .btn-agregar:hover:not(:disabled) {
+    background: #b91c1c;
+  }
+  .btn-agregar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-volver {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.85rem 1.25rem;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    color: #1f2937;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .btn-volver:hover {
+    background: #f3f4f6;
+  }
+  .relacionados {
+    margin-top: 3rem;
+  }
+  .relacionados h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.4rem;
+  }
+  .grid-relacionados {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem;
+  }
+  @media (max-width: 780px) {
+    .detalle {
+      grid-template-columns: 1fr;
+      padding: 1.25rem;
+    }
+  }
+</style>

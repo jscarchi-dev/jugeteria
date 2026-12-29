@@ -1,36 +1,158 @@
 ---
-const { nombre, precio, categoria, descripcion, imagen, oferta } = Astro.props;
+import type { Producto } from "../data/productos";
+
+interface Props {
+  producto?: Partial<Producto>;
+}
+
+const { producto } = Astro.props;
+
+const id = producto?.id ?? 0;
+const nombre = producto?.nombre ?? "Juguete sin nombre";
+const marca = producto?.marca ?? "Juguetería Mágica";
+const categoria = producto?.categoria ?? "General";
+const precio = typeof producto?.precio === "number" ? producto.precio : 0;
+const stock = producto?.stock ?? true;
+const oferta = producto?.oferta ?? false;
+const imagen = producto?.imagen ?? "/img/auto-rc.jpg";
 ---
 
-<article class="tarjeta">
-  {oferta && <span class="badge-oferta">¡OFERTA!</span>}
-  <img
-    src={imagen}
-    alt={nombre}
-    onerror="this.src='https://placehold.co/300x200/ffa502/white?text=Juguete'"
-  />
-  <div class="cuerpo">
-    <span class="categoria">{categoria}</span>
-    <h3>{nombre}</h3>
-    <p class="desc">{descripcion}</p>
-    <div class="pie-tarjeta">
-      <span class="precio">${precio.toFixed(2)}</span>
-      <button onclick={`alert('¡Agregaste "${nombre}" al carrito!')`}>Agregar</button>
+<article class="card">
+  <div class="meta-top">
+    <span>{categoria} · {marca}</span>
+    {oferta && <span class="badge">¡OFERTA!</span>}
+  </div>
+
+  <a href={`/producto/${id}`} class="card-link">
+    <div class="img-wrap">
+      <img src={imagen} alt={nombre} loading="lazy" />
     </div>
+    <h3>{nombre}</h3>
+  </a>
+
+  <p class="precio">${precio.toFixed(2)}</p>
+  <p class={stock ? "stock disponible" : "stock agotado"}>
+    {stock ? "En stock" : "Agotado"}
+  </p>
+
+  <div class="acciones">
+    <a href={`/producto/${id}`} class="btn-ver">Ver detalles</a>
+    <button
+      type="button"
+      class="btn-agregar"
+      data-id={id}
+      disabled={!stock || id === 0}
+    >
+      Agregar al carrito
+    </button>
   </div>
 </article>
 
 <style>
-  .tarjeta { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); position: relative; display: flex; flex-direction: column; transition: transform 0.2s; }
-  .tarjeta:hover { transform: translateY(-5px); }
-  .badge-oferta { position: absolute; top: 10px; right: 10px; background: #ff4757; color: white; font-size: 0.75rem; font-weight: bold; padding: 5px 10px; border-radius: 20px; }
-  img { width: 100%; height: 180px; object-fit: cover; background: #dfe4ea; }
-  .cuerpo { padding: 16px; display: flex; flex-direction: column; flex-grow: 1; }
-  .categoria { font-size: 0.75rem; color: #747d8c; font-weight: bold; text-transform: uppercase; }
-  h3 { margin: 6px 0; font-size: 1.15rem; color: #2f3542; }
-  .desc { font-size: 0.9rem; color: #57606f; flex-grow: 1; margin-bottom: 15px; }
-  .pie-tarjeta { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f2f6; padding-top: 12px; }
-  .precio { font-size: 1.3rem; font-weight: bold; color: #2ed573; }
-  button { background-color: #1e90ff; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-  button:hover { background-color: #3742fa; }
+  .card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  }
+  .meta-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: #4b5563;
+  }
+  .badge {
+    background: #ef4444;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .img-wrap {
+    height: 170px;
+    display: grid;
+    place-items: center;
+    margin: 0.35rem 0;
+  }
+  .img-wrap img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  h3 {
+    margin: 0.25rem 0;
+    font-size: 1.05rem;
+    color: #111827;
+  }
+  .card-link:hover h3 {
+    color: #ea580c;
+  }
+  .precio {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #111827;
+  }
+  .stock {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .stock.disponible {
+    color: #16a34a;
+  }
+  .stock.agotado {
+    color: #b91c1c;
+  }
+  .acciones {
+    margin-top: auto;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .btn-ver {
+    text-align: center;
+    background: #f3f4f6;
+    color: #111827;
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 0.55rem 1rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .btn-ver:hover {
+    background: #e5e7eb;
+  }
+  .btn-agregar {
+    background: #dc2626;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-agregar:hover:not(:disabled) {
+    background: #b91c1c;
+  }
+  .btn-agregar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 </style>

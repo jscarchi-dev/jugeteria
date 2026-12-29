@@ -1,0 +1,50 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Migas from "../components/migas.astro";
+import { categorias, productos } from "../data/productos";
+
+const categoriasSinTodas = categorias.filter((c) => c.slug !== "todas");
+---
+
+<Layout title="Mapa del sitio | Juguetería Mágica">
+  <main class="contenedor">
+    <Migas items={[{ label: "Inicio", href: "/" }, { label: "Mapa del sitio" }]} />
+    <h1>Mapa del sitio</h1>
+
+    <ul>
+      <li><a href="/">Inicio</a></li>
+      <li><a href="/productos">Catálogo</a></li>
+      <li>
+        Categorías
+        <ul>
+          {categoriasSinTodas.map((cat) => (
+            <li><a href={`/categoria/${cat.slug}`}>{cat.nombre}</a></li>
+          ))}
+        </ul>
+      </li>
+      <li>
+        Productos
+        <ul>
+          {productos.map((p) => (
+            <li><a href={`/producto/${p.id}`}>{p.nombre}</a></li>
+          ))}
+        </ul>
+      </li>
+    </ul>
+  </main>
+</Layout>
+
+<style>
+  .contenedor {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+  a {
+    color: #ea580c;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+</style>

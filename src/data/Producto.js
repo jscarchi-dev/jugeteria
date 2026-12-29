@@ -39,4 +39,4 @@ export const juguetes = [
   { id: 38, nombre: "Balón de Fútbol para Niños", precio: 21.50, categoria: "Acción", oferta: false, imagen: "https://th.bing.com/th?id=OIF.zXxu1rOgv7ddwoM7fYJ7%2fw&w=236&h=236&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3", descripcion: "Balón resistente de PVC para parques y canchas." },
   { id: 39, nombre: "Tablero de Dibujo Magnético", precio: 16.00, categoria: "Educativos", oferta: false, imagen: "https://th.bing.com/th/id/OIP.9xYvSgqOowSICnsksEXpSQHaHc?w=230&h=231&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3", descripcion: "Borrado fácil con sello y lápiz magnético sin manchas." },
   { id: 40, nombre: "Castillo Medieval de Juguete", precio: 65.00, categoria: "Construcción", oferta: true, imagen: "https://th.bing.com/th/id/OIP.M_vme_FQM_3WDD2sxdIxAQHaHY?w=233&h=230&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3", descripcion: "Incluye figuras de caballeros, murallas y puente levadizo." }
-];
+  ];

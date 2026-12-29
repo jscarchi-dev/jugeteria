@@ -1,0 +1,132 @@
+---
+export const prerender = true;
+
+import type { GetStaticPaths } from "astro";
+import Layout from "../../layouts/Layout.astro";
+import Migas from "../../components/migas.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import { categorias, productos, type Categoria } from "../../data/productos";
+
+export const getStaticPaths: GetStaticPaths = () => {
+  return categorias
+    .filter((c) => c.slug !== "todas")
+    .map((cat) => ({
+      params: { slug: cat.slug },
+      props: { categoria: cat },
+    }));
+};
+
+interface Props {
+  categoria: Categoria;
+}
+
+const { categoria } = Astro.props;
+const categoriasSinTodas = categorias.filter((c) => c.slug !== "todas");
+const filtrados = productos.filter((p) => p.slugCategoria === categoria.slug);
+---
+
+<Layout title={`${categoria.nombre} | Juguetería Mágica`}>
+  <main class="contenedor">
+    <Migas
+      items={[
+        { label: "Inicio", href: "/" },
+        { label: "Catálogo", href: "/productos" },
+        { label: categoria.nombre },
+      ]}
+    />
+
+    <div class="catalogo-layout">
+      <aside class="sidebar">
+        <h2>Categorías</h2>
+        <ul>
+          <li><a href="/productos">Todas</a></li>
+          {categoriasSinTodas.map((cat) => (
+            <li>
+              <a
+                href={`/categoria/${cat.slug}`}
+                class={cat.slug === categoria.slug ? "activo" : ""}
+              >
+                {cat.nombre}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      <section>
+        <h1>{categoria.nombre}</h1>
+        <p class="subtitulo">{filtrados.length} productos disponibles</p>
+        <div class="grid-productos">
+          {filtrados.map((prod) => (
+            <ProductCard producto={prod} />
+          ))}
+        </div>
+      </section>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .contenedor {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+  .catalogo-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  .sidebar {
+    background: #fff;
+    border-radius: 12px;
+    border-top: 4px solid #ea580c;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    padding: 1.25rem;
+  }
+  .sidebar h2 {
+    margin: 0 0 1rem;
+    font-size: 1.15rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .sidebar a {
+    display: block;
+    padding: 0.65rem 0.9rem;
+    border-radius: 8px;
+    color: #1f2937;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .sidebar a.activo,
+  .sidebar a:hover {
+    background: #ea580c;
+    color: #fff;
+  }
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+  }
+  .subtitulo {
+    color: #6b7280;
+    margin: 0.35rem 0 1.5rem;
+  }
+  .grid-productos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem;
+  }
+  @media (max-width: 820px) {
+    .catalogo-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
